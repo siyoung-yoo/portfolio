@@ -1,7 +1,10 @@
 // --------------------
 // init
 // --------------------
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
+  // 공통 레이아웃 로딩 완료 대기
+  await initLayoutInclude();
+
   initMenuVisibility();
   initResetClick();
   initMenuActions();
@@ -19,6 +22,36 @@ document.addEventListener('DOMContentLoaded', () => {
   initPagination();
 });
 
+function initLayoutInclude() {
+  const includes = document.querySelectorAll("[data-include]");
+
+  const promises = Array.from(includes).map((target) => {
+    const includeInfo = target.dataset.include.split(" ");
+    const filePath = includeInfo[0];
+    const selector = includeInfo[1];
+
+    return fetch(filePath)
+      .then((response) => {
+        if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+        return response.text();
+      })
+      .then((html) => {
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(html, "text/html");
+        const includeElement = doc.querySelector(selector);
+
+        if (includeElement) {
+          target.replaceWith(...includeElement.childNodes);
+        }
+      })
+      .catch((error) => {
+        console.error("Include loading failed:", error);
+      });
+  });
+
+  return Promise.all(promises);
+}
+
 // --------------------
 // resize
 // --------------------
@@ -30,15 +63,15 @@ window.addEventListener("resize", () => {
 // --------------------
 // header 메뉴 동작
 // --------------------
-const btnMenu = document.querySelector('#btnMenu');
-const headerMenuWrap = document.querySelector("#header .menu-list");
-const btnUserMenu = document.querySelector("#btnUserMenu");
-const userMenuWrap = document.querySelector("#header .user-menu");
-const btnNotif = document.querySelector("#btnNotif");
-const notifWrap = document.querySelector("#header .notif-wrap");
+
+// --------------------
+// header 메뉴 동작
+// --------------------
 const MENU_BREAKPOINT = 1468;
 
 function updateMenuByWidth() {
+  const headerMenuWrap = document.querySelector("#header .menu-list");
+
   if (window.innerWidth >= MENU_BREAKPOINT) {
     headerMenuWrap?.classList.remove("hidden");
   } else {
@@ -47,6 +80,7 @@ function updateMenuByWidth() {
 }
 
 function initMenuVisibility() {
+  const headerMenuWrap = document.querySelector("#header .menu-list");
   const isHome = window.location.pathname === "/home";
 
   if (isHome) {
@@ -58,42 +92,58 @@ function initMenuVisibility() {
 
 function initResetClick() {
   document.addEventListener("click", (e) => {
+    const btnMenu = document.querySelector("#btnMenu");
+    const headerMenuWrap = document.querySelector("#header .menu-list");
+    const btnUserMenu = document.querySelector("#btnUserMenu");
+    const userMenuWrap = document.querySelector("#header .user-menu");
+    const btnNotif = document.querySelector("#btnNotif");
+    const notifWrap = document.querySelector("#header .notif-wrap");
+
     // header menu
     const isHome = window.location.pathname === "/home";
     const isHeaderMenuInside = btnMenu?.contains(e.target) || headerMenuWrap?.contains(e.target);
     const shouldHandleHeaderMenu = isHome || window.innerWidth < MENU_BREAKPOINT;
-    if (shouldHandleHeaderMenu && !isHeaderMenuInside) headerMenuWrap?.classList.add("hidden");
+
+    if (shouldHandleHeaderMenu && !isHeaderMenuInside) {
+      headerMenuWrap?.classList.add("hidden");
+    }
 
     // user menu
     const isUserMenuInside = btnUserMenu?.contains(e.target) || userMenuWrap?.contains(e.target);
-    if (!isUserMenuInside) userMenuWrap?.classList.add("hidden");
+
+    if (!isUserMenuInside) {
+      userMenuWrap?.classList.add("hidden");
+    }
 
     // notification
     const isNotifInside = btnNotif?.contains(e.target) || notifWrap?.contains(e.target);
-    if (!isNotifInside) notifWrap?.classList.add("hidden");
+
+    if (!isNotifInside) {
+      notifWrap?.classList.add("hidden");
+    }
   });
 }
 
 function initMenuActions() {
-  if (!headerMenuWrap) return;
-  if (!btnMenu) return;
+  const btnMenu = document.querySelector("#btnMenu");
+  const headerMenuWrap = document.querySelector("#header .menu-list");
 
-  btnMenu.addEventListener('click', (e) => {
-    headerMenuWrap.classList.toggle('hidden');
-  })
+  if (!headerMenuWrap || !btnMenu) return;
+
+  btnMenu.addEventListener("click", () => {
+    headerMenuWrap.classList.toggle("hidden");
+  });
 
   const links = document.querySelectorAll("#header .menu-list-wrap .menu-link");
   const expandedToggles = () => document.querySelectorAll("#header .btn-toggle.is-expanded");
 
   links.forEach(link => {
     link.addEventListener("click", function() {
-
-      // 전체 active 제거
       links.forEach(l => l.classList.remove("is-active"));
+
       const isToggle = this.hasAttribute("aria-controls");
       const isExpanded = this.getAttribute("aria-expanded") === "true";
 
-      // 토글 메뉴
       if (isToggle) {
         if (!isExpanded) {
           this.classList.add("is-active");
@@ -104,7 +154,6 @@ function initMenuActions() {
         return;
       }
 
-      // 일반 메뉴
       this.classList.add("is-active");
 
       const parentUl = this.closest("ul");
@@ -123,17 +172,16 @@ function initMenuActions() {
 function setActiveMenu() {
   const currentPath = window.location.pathname;
   const menuLinks = document.querySelectorAll("#header .menu-list-wrap .menu-link[href]");
+
   let activeLink = null;
   let maxMatchLength = 0;
 
   menuLinks.forEach(link => {
     const href = link.getAttribute("href");
+
     if (!href || href === "#0") return;
 
-    if (
-      currentPath === href ||
-      currentPath.startsWith(href + "/")
-    ) {
+    if (currentPath === href || currentPath.startsWith(href + "/")) {
       if (href.length > maxMatchLength) {
         maxMatchLength = href.length;
         activeLink = link;
@@ -142,9 +190,11 @@ function setActiveMenu() {
   });
 
   if (!activeLink) return;
+
   activeLink.classList.add("is-active");
 
   const subMenu = activeLink.closest(".sub-menu");
+
   if (subMenu) {
     const parentToggle = subMenu.previousElementSibling;
     parentToggle?.classList.add("is-active");
@@ -156,40 +206,33 @@ function setActiveMenu() {
 }
 
 function initUserMenuActions() {
+  const btnUserMenu = document.querySelector("#btnUserMenu");
+  const userMenuWrap = document.querySelector("#header .user-menu");
+
   if (!btnUserMenu || !userMenuWrap) return;
 
   btnUserMenu.addEventListener("click", () => {
     userMenuWrap.classList.toggle("hidden");
   });
-
-  document.addEventListener("click", (e) => {
-    const isInside = btnUserMenu.contains(e.target) || userMenuWrap.contains(e.target);
-    if (!isInside) userMenuWrap.classList.add("hidden");
-  });
 }
 
 function initNotifActions() {
+  const btnNotif = document.querySelector("#btnNotif");
+  const notifWrap = document.querySelector("#header .notif-wrap");
+
   if (!btnNotif || !notifWrap) return;
 
   btnNotif.addEventListener("click", () => {
     const isActive = notifWrap.classList.toggle("hidden");
     btnNotif.classList.toggle("hidden", isActive);
 
-    // 스크롤 초기화
     if (isActive) {
       const list = notifWrap.querySelector(".notif-list");
       if (list) list.scrollTop = 0;
     }
   });
-
-  document.addEventListener("click", (e) => {
-    const isInside = btnNotif.contains(e.target) || notifWrap.contains(e.target);
-
-    if (!isInside) {
-      notifWrap.classList.add("hidden");
-    }
-  });
 }
+
 
 // --------------------
 // toggle 초기화

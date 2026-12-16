@@ -189,13 +189,16 @@
 
 /* 레이아웃 서비스 */
 .box-line-style.type-file-select { background: var(--pure-white); }
-.box-line-style.type-file-select .header { background: var(--medium-gray); }
+.box-line-style.type-file-select .header,
+.box-line-style.type-file-select .header .btn-close { background: var(--medium-gray); }
 .box-line-style.type-file-select .header [class*=-title] { color: var(--text-color-white); }
 .box-line-style.type-file-select .header [class*=-title] i[class*=icon-],
 .box-line-style.type-file-select .header .btn-close::after { background: var(--text-color-white); }
+.box-line-style.type-file-select .header .btn-close:hover { filter: var(--hover-filter); }
 .box-line-style.type-file-list { gap: 12px; background: var(--pure-white); }
-.box-style.type-attached-file .header { background: var(--mint); }
-.box-style.type-attached-file .btn-close-sm { background: none; }
+.box-style.type-attached-file .header,
+.box-style.type-attached-file .header .btn-close-sm { background: var(--mint); }
+.box-style.type-attached-file .header .btn-close-sm:hover { filter: var(--hover-filter); }
 
 .service-page .layout-panel {
   --servicePanel-maxHeight: calc(100vh - 280px);
