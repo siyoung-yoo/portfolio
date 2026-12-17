@@ -220,6 +220,9 @@ var fn_menuInclude = function() {
     menuWrap.innerHTML = `
         <button type="button" class="btn-close">닫기버튼</button>
         <ul>
+            <li data-bg="work15/work15_main.jpg">
+                <a href="work15.html"><span>퍼시스</span><br><span>B2B 플랫폼 개발</span></a>
+            </li>
             <li data-bg="work14/work14_main.jpg">
                 <a href="work14.html"><span>한국대학교육협의회</span><br><span>서류제출 시스템 구축</span></a>
             </li>
