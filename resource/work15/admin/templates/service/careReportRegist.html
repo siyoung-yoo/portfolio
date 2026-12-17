@@ -1,0 +1,803 @@
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta http-equiv="X-UA-Compatible" content="IE=Edge" />
+<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0" />
+<title>Rental Plus</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&amp;display=swap"/>
+<link rel="stylesheet" type="text/css" href="../../static/assets/css/air-datepicker/air-datepicker.css"/>
+<link rel="stylesheet" type="text/css" href="../../static/assets/css/out.css"/>
+</head>
+
+<body>
+<div class="main-wrapper">
+  <div data-include="../common/sidebar.html #sidebarWrap"></div>
+
+  <div class="page-wrapper">
+    <header class="header">
+      <div class="flex items-center justify-between w-full">
+        <div class="flex items-center gap-8">
+          <div class="sidebar-toggle-btn">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18" /><path d="M3 12h18" /><path d="M3 19h18" /></svg>
+          </div>
+          <div class="breadcrumbs">
+            <span class="font-medium">오피스케어</span>
+          </div>
+        </div>
+
+        <div class="estimate-breadcrumbs">
+          <div class="is-active"><span class="chapter">1</span>케어정보</div>
+          <div><span class="chapter">2</span>등록확인</div>
+          <div><span class="chapter">3</span>기타정보</div>
+        </div>
+      </div>
+    </header>
+
+    <div class="page-content">
+      <div class="container-h-full">
+        <!-- S: 공통 정보 -->
+        <div class="card px-5 pt-4 pb-2 mb-4">
+          <ul class="dot-info">
+            <li class="w-[40%]"><span class="title">계약건</span>CNT-2024-001 수원 디지털시티</li>
+            <li><span class="title">회차/기간</span>17회차(반기)<span class="ml-1">2025-10-01 ~ 2025-12-31</span></li>
+          </ul>
+
+          <ul class="dot-info flex">
+            <li class="w-[40%]"><span class="title">주소</span>서울 강남구 대치동 890</li>
+            <li class="flex-1 pr-10"><span class="title">예정일</span> 2025-12-15
+            </li>
+            <li class="flex-1"><span class="title">완료일</span>
+              <input type="text" class="input datepicker-basic flex-1" placeholder="YYYY-MM-DD">
+            </li>
+          </ul>
+        </div>
+        <!-- E: 공통 정보 -->
+
+        <!-- S: 케어정보 -->
+        <div class="layout-care-service">
+          <div class="draw-panel-layout flex-col gap-0">
+            <ul class="tabs type-block" data-target="#tabCont">
+              <li class="tab-item is-active" data-tab="tab1">4F 공간<span class="badge badge-dark-gray">0/12</span></li>
+              <li class="tab-item" data-tab="tab2">5F 회의실<span class="badge badge-dark-gray">0/12</span></li>
+              <li class="tab-item" data-tab="tab3">6F<span class="badge badge-dark-gray">0/12</span></li>
+            </ul>
+
+            <div class="tab-contents" id="tabCont">
+              <div class="draw-cont-wrap">
+                <div class="draw-controls">
+                  <div class="scale-box border">
+                    <button type="button" class="btn btn-icon btn-ghost" onclick="scaleMinus()">
+                      <i class="icon-minus"></i>
+                    </button>
+                    <span>100%</span>
+                    <button type="button" class="btn btn-icon btn-ghost" onclick="scalePlus()">
+                      <i class="icon-plus"></i>
+                    </button>
+                  </div>
+                </div>
+
+                <div id="drawCont" class="draw-cont draw-fixed has-dim">
+                  <div class="img-box">
+                    <canvas id="drawImg" data-img="../../static/assets/img/page/temp_draw_01.pdf"></canvas>
+
+                    <!-- 도면 내 지정된 영역 마크업 예시 drawing-area
+                      * 목록 리스트 해당 영역에 hover 됐을때 .hover 추가
+                      * 목록 리스트 해당 영역이 선택 됐을때 .selected 추가
+                      * 영역의 품목 상태가 전체 확인 됐을때 .checked 추가
+                    -->
+                    <div class="drawing-area hover" data-idx="A" data-contract="CNT-2024-112" style="left: 100px; top: 100px; width: 100px; height: 100px;">
+                      <span class="area-label">A hover</span>
+                    </div>
+                    <div class="drawing-area selected" data-idx="B" data-contract="CNT-2024-112" style="left: 300px; top: 100px; width: 200px; height: 200px;">
+                      <span class="area-label">B selected</span>
+                    </div>
+                    <div class="drawing-area checked" data-idx="C" data-contract="CNT-2024-112" style="left: 100px; top: 400px; width: 100px; height: 100px;">
+                      <span class="area-label">C checked</span>
+                    </div>
+                    <div class="drawing-area" data-idx="D" data-contract="CNT-2025-001" style="left: 600px; top: 100px; width: 100px; height: 100px;">
+                      <span class="area-label">A test21</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <!-- // draw-cont-wrap -->
+
+              <div class="drawing-info-wrap">
+                <div class="header">
+                  <h3 class="title">영역 목록 (n개)</h3>
+                  <button type="button" class="btn gap-2 p-0 btn-checkbox" id="allItemsChk" onclick="allItemsStatusChk()">
+                    <span class="text-sm">전체 품목 확인 완료</span>
+                    <span class="checkbox"></span>
+                  </button>
+                </div>
+
+                <div class="drawing-list-wrap">
+                  <div class="drawing-area-group flex flex-col gap-2">
+
+                    <div class="drawing-area-box hover" onclick="openModal('itemCheckStatusModalPub')"><!-- 도면 영역에 hover 됐을때 .hover 추가  -->
+                      <div class="flex-1">
+                        <div class="flex items-center justify-between">
+                          <div class="area-name flex-1">
+                            <span class="flag">A</span>
+                            <span class="flex-1">hover 영역 이름1</span>
+                          </div>
+                          <span class="badge badge-dark-gray px-2">0/3</span>
+                        </div>
+                        <p class="item-info">품목코드-색상 n개, CH4100AH-A441 10개, FNC128HEL-FKI 13개</p>
+                      </div>
+                    </div>
+
+                    <div class="drawing-area-box selected" onclick="openModal('itemCheckStatusModalPub')"><!-- 도면 영역이 선택 됐을때 .selected 추가  -->
+                      <div class="flex-1">
+                        <div class="flex items-center justify-between">
+                          <div class="area-name flex-1">
+                            <span class="flag">B</span>
+                            <span class="flex-1">selected 영역 이름2</span>
+                          </div>
+                          <span class="badge badge-dark-gray px-2">0/3</span>
+                        </div>
+                        <p class="item-info">품목코드-색상 n개, CH4100AH-A441 10개, FNC128HEL-FKI 13개</p>
+                      </div>
+                    </div>
+                    <div class="drawing-area-box checked" onclick="openModal('itemCheckStatusModalPub')"><!-- 영역의 품목 상태가 전체 확인 됐을때 .checked 추가 -->
+                      <div class="flex-1">
+                        <div class="flex items-center justify-between">
+                          <div class="area-name flex-1">
+                            <span class="flag">C</span>
+                            <span class="flex-1">checked 영역 이름3</span>
+                          </div>
+                          <span class="badge badge-dark-gray px-2">0/3</span>
+                        </div>
+                        <p class="item-info">품목코드-색상 n개, CH4100AH-A441 10개, FNC128HEL-FKI 13개</p>
+                      </div>
+                    </div>
+
+                    <div class="drawing-area-box" onclick="openModal('itemCheckStatusModalPub')">
+                      <div class="flex-1">
+                        <div class="flex items-center justify-between">
+                          <div class="area-name flex-1">
+                            <span class="flag">D</span>
+                            <span class="flex-1">영역 이름4</span>
+                          </div>
+                          <span class="badge badge-dark-gray px-2">0/3</span>
+                        </div>
+                        <p class="item-info">품목코드-색상 n개, CH4100AH-A441 10개, FNC128HEL-FKI 13개</p>
+                      </div>
+                    </div>
+
+                  </div>
+                </div>
+
+                <div class="flex justify-between footer-btn-area">
+                  <button type="button" class="btn btn-outline">취소</button>
+                  <div class="flex gap-2">
+                    <button type="button" class="btn btn-secondary">임시저장</button>
+                    <button type="button" class="btn btn-primary" onclick="goPage(2)">다음 단계</button>
+                  </div>
+                </div>
+              </div>
+              <!-- drawing-list-wrap -->
+            </div>
+          </div>
+        </div>
+        <!-- E: 케어정보 -->
+
+        <!-- S: 등록확인 -->
+        <div class="layout-care-service hidden">
+          <div class="card h-care-service custom-scrollbar">
+            <div class="card-header">
+              <div class="flex justify-between">
+                <div>
+                  <div class="card-title">케어 결과 요약</div>
+                  <p class="card-description mt-2">층별 케어 결과를 확인하고 이상이 없으면 다음 단계로 진행하세요.</p>
+                </div>
+
+                <button type="button" class="btn btn-toggle is-open" onclick="toggleAllCards(this)">
+                  <span>전체 닫기</span><i class="icon-chevron"></i>
+                </button>
+              </div>
+            </div>
+            <div class="card-content" id="careInfo">
+
+              <!-- type: 전체 양호 -->
+              <div class="card card-care-service">
+                <div class="card-header">
+                  <div class="flex items-center gap-4">
+                    <span class="badge badge-blue">양호</span>
+                    <div class="card-title">4F 공간</div>
+                  </div>
+                  <button type="button" class="btn btn-ghost btn-toggle is-open"><i class="icon-chevron"></i></button>
+                </div>
+
+                <div class="card-content collapse-content is-open">
+                  <div class="alert alert-default">
+                    <div class="alert-title">접수된 AS 또는 관리 품목이 없습니다.</div>
+                    <div class="alert-description">모든 품목이 양호 상태로 확인되었습니다.</div>
+                  </div>
+                </div>
+              </div>
+              <!-- // 전체 양호 -->
+
+
+              <!-- type: 확인 안한 품목이 있을 경우 -->
+              <div class="card card-care-service">
+                <div class="card-header">
+                  <div class="flex items-center gap-4">
+                    <span class="badge badge-destructive-outline">미확인</span>
+                    <div class="card-title">5F 회의실</div>
+                  </div>
+                  <button type="button" class="btn btn-ghost btn-toggle is-open"><i class="icon-chevron"></i></button>
+                </div>
+
+                <div class="card-content collapse-content is-open">
+                  <div class="alert alert-default bg-destructive-foreground">
+                    <div class="alert-title">모든 품목이 확인되지 않았습니다.</div>
+                    <div class="alert-description">이전 화면으로 돌아가 모든 품목의 상태를 확인해주세요.</div>
+                  </div>
+                </div>
+              </div>
+              <!-- // 확인 안한 품목이 있을 경우 -->
+
+
+              <!-- type: 이상(관리 or A/S) 있을 경우 -->
+              <div class="card card-care-service">
+                <div class="card-header">
+                  <div class="flex items-center gap-4">
+                    <span class="badge badge-orange">이슈</span>
+                    <div class="card-title">6F</div>
+                  </div>
+                  <button type="button" class="btn btn-ghost btn-toggle is-open"><i class="icon-chevron"></i></button>
+                </div>
+
+                <div class="card-content collapse-content is-open">
+                  <div class="p-4">
+                    <table class="table">
+                      <colgroup>
+                        <col style="width: 20%">
+                        <col style="width: 50px">
+                        <col>
+                      </colgroup>
+                      <tbody>
+                        <tr><td colspan="3">업무존A</td></tr>
+                        <tr>
+                          <td rowspan="4">
+                            <ul class="flex flex-col gap-2 font-semibold">
+                              <li>나노바나나</li>
+                              <li>품목명 데스크AAA 텍스트가 길경우 텍스트가 길경우</li>
+                              <li>MT0250320999</li>
+                              <li>WWOCY</li>
+                            </ul>
+                          </td>
+                          <td class="font-semibold text-center">관리</td>
+                          <td>이전 화면에서 입력된 관리 품목의 특이사항 텍스트</td>
+                        </tr>
+                        <tr>
+                          <td rowspan="2" class="font-semibold text-center">A/S</td>
+                          <td>
+                            <ul class="dot-info type-desc">
+                              <li><span class="title">S/N</span>시리얼넘버시리얼넘버시리얼넘버시리얼넘버시리얼넘버시리얼넘버</li>
+                              <li><span class="title">A/S 내용</span>제품에 문제가 있어요</li>
+                            </ul>
+                          </td>
+                        </tr>
+                        <tr>
+                          <td>
+                            <ul class="dot-info type-desc">
+                              <li><span class="title">S/N</span>시리얼넘버</li>
+                              <li><span class="title">A/S 내용</span>제품에 문제가 있어요</li>
+                            </ul>
+                            <div class="thumb-img-wrap mt-4">
+                              <div class="thumb-image">
+                                <img src="../../static/assets/img/icons/error.png">
+                              </div>
+                              <div class="thumb-image">
+                                <img src="../../static/assets/img/icons/error.png">
+                              </div>
+                              <div class="thumb-image">
+                                <img src="../../static/assets/img/icons/error.png">
+                              </div>
+                              <div class="thumb-image">
+                                <img src="../../static/assets/img/icons/error.png">
+                              </div>
+                            </div>
+                          </td>
+                        </tr>
+                      </tbody>
+                      <tbody>
+                        <tr><td colspan="3">업무존B</td></tr>
+                        <tr>
+                          <td rowspan="4">
+                            <ul class="flex flex-col gap-2 font-semibold">
+                              <li>시리즈명</li>
+                              <li>품목명 데스크BBB</li>
+                              <li>품목코드</li>
+                              <li>색상</li>
+                            </ul>
+                          </td>
+                          <td class="font-semibold text-center">관리</td>
+                          <td>이전 화면에서 입력된 관리 품목의 특이사항 텍스트</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <div class="flex justify-between footer-btn-area">
+            <button type="button" class="btn btn-outline">취소</button>
+            <div class="flex gap-2">
+              <button type="button" class="btn btn-secondary" onclick="goPage(1)">이전 단계</button>
+              <button type="button" class="btn btn-secondary">임시저장</button>
+              <button type="button" class="btn btn-primary" onclick="goPage(3)">다음 단계</button>
+            </div>
+          </div>
+        </div>
+        <!-- E: 등록확인 -->
+
+        <!-- S: 기타정보 -->
+        <div class="layout-care-service hidden">
+          <div class="card h-care-service custom-scrollbar">
+            <div class="card-header pb-4">
+              <div class="flex justify-between">
+                <div class="card-title">기타 정보 입력</div>
+                <p class="card-description text-primary">(선택 입력 사항입니다)</p>
+              </div>
+            </div>
+            <div class="card-content border-t">
+              <div class="grid gap-10">
+                <div>
+                  <p class="card-title text-sm mb-4">가구 특별 조치사항</p>
+                  <textarea class="textarea h-[150px]" placeholder="이번 회차 오피스케어 진행 중 발견된 가구 특별 조치사항을 입력하세요."></textarea>
+                </div>
+                <div>
+                  <p class="card-title text-sm mb-4">현장 개선사항</p>
+                  <textarea class="textarea h-[150px]" placeholder="현장에서 확인된 시설/환경 개선사항을 입력하세요."></textarea>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex justify-between footer-btn-area">
+            <button type="button" class="btn btn-outline">취소</button>
+            <div class="flex gap-2">
+              <button type="button" class="btn btn-secondary" onclick="goPage(2)">이전 단계</button>
+              <button type="button" class="btn btn-secondary">임시저장</button>
+              <button type="button" class="btn btn-primary">본사 승인 요청</button>
+            </div>
+          </div>
+        </div>
+        <!-- E: 기타정보 -->
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- <div data-include="modal/itemCheckStatusModal.html #popupWrap3"></div> -->
+
+<!-- Modal: 품목 상태 확인 -->
+<div class="modal" id="itemCheckStatusModalPub">
+  <div class="modal-dialog modal-xl modal-care-service">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 class="modal-title">품목 상태 확인</h3>
+        <button type="button" class="icon-close modal-close"></button>
+      </div>
+
+      <div class="modal-body">
+        <div class="mb-3">
+          <label class="custom-chk dark sm">
+            <input type="checkbox" id="itemsChk">
+            <span class="text pl-2">품목 상태 전체 확인</span>
+          </label>
+        </div>
+
+        <table class="table" id="itemTable">
+          <colgroup>
+            <col style="width: 60px;">
+            <col style="width: 20%;">
+            <col>
+            <col style="width: 13%">
+            <col style="width: 10%">
+            <col style="width: 150px;">
+            <col style="width: 8%;">
+          </colgroup>
+          <thead>
+            <tr>
+              <th>확인</th>
+              <th>시리즈명</th>
+              <th>품목명</th>
+              <th>품목코드</th>
+              <th>색상</th>
+              <th>상태</th>
+              <th>수량</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr data-itemcode="AAA">
+              <td class="cursor-pointer">
+                <label class="custom-chk dark sm"><input type="checkbox"></label>
+              </td>
+              <td class="text-left">(연계상품)프로젝트</td>
+              <td class="text-left">품목명</td>
+              <td class="text-left">MT02503209999</td>
+              <td class="text-left">WWOCY</td>
+              <td>
+                <div class="flex justify-center gap-6">
+                  <label class="custom-chk">
+                    <input type="radio" name="statusAAA" data-type="good"/>
+                    <span class="text">양호</span>
+                  </label>
+                  <label class="custom-chk">
+                    <input type="radio" name="statusAAA" data-type="issue"/>
+                    <span class="text">이슈</span>
+                  </label>
+                </div>
+              </td>
+              <td>12</td>
+            </tr>
+            <tr class="sub-tr" data-itemcode="AAA">
+              <td colspan="7" class="p-0">
+                <div class="bg-white py-4 px-6">
+                  <div class="flex gap-10">
+                    <label class="custom-chk">
+                      <input type="checkbox" data-type="care" />
+                      <span class="text pl-3">관리</span>
+                    </label>
+                    <label class="custom-chk">
+                      <input type="checkbox" data-type="as" />
+                      <span class="text pl-3">A/S</span>
+                    </label>
+                  </div>
+                </div>
+
+                <div class="grid">
+                  <div class="care-wrap py-6 px-4 hidden">
+                    <p class="card-title mb-4">관리 품목 특이사항</p>
+                    <textarea class="textarea input" placeholder="특이사항 입력"></textarea>
+                  </div>
+
+                  <div class="as-wrap py-6 px-4 hidden">
+                    <p class="card-title mb-4">A/S 정보 입력</p>
+
+                    <div class="as-box">
+                      <div class="flex items-center gap-2">
+                        <input type="text" class="input w-[140px]" placeholder="S/N">
+                        <input type="text" class="input" placeholder="A/S 내용 입력">
+                        <button type="button" class="btn btn-outline h-[32px]">
+                          <i class="icon-plus"></i><span class="label text-primary">이미지 첨부(선택)</span>
+                        </button>
+                        <button class="btn btn-delete btn-ghost"><span class="sr-only">A/S 항목 삭제</span></button>
+                      </div>
+                    </div>
+
+                    <div class="as-box">
+                      <div class="flex items-center gap-2">
+                        <input type="text" class="input w-[140px]" placeholder="S/N">
+                        <input type="text" class="input" placeholder="A/S 내용 입력">
+                        <button type="button" class="btn btn-outline h-[32px]">
+                          <i class="icon-plus"></i><span class="label text-primary">이미지 첨부(선택)</span>
+                        </button>
+                        <button class="btn btn-delete btn-ghost"><span class="sr-only">A/S 항목 삭제</span></button>
+                      </div>
+
+                      <div class="thumb-img-wrap">
+                        <div class="thumb-image">
+                          <img th:src="@{/assets/img/icons/error.png}">
+                          <button class="btn btn-delete"><span class="sr-only">이미지 삭제</span></button>
+                        </div>
+                      </div>
+                    </div>
+
+                    <button type="button" class="btn btn-secondary bg-white border-dashed w-full h-[38px] mt-2"><i class="icon-plus"></i> A/S 항목 추가</button>
+                  </div>
+                </div>
+              </td>
+            </tr>
+
+            <tr data-itemcode="BBB">
+              <td class="cursor-pointer">
+                <label class="custom-chk dark sm"><input type="checkbox"></label>
+              </td>
+              <td class="text-left">시리즈명</td>
+              <td class="text-left">품목명</td>
+              <td class="text-left">품목코드</td>
+              <td class="text-left">색상</td>
+              <td>
+                <div class="flex justify-center gap-6">
+                  <label class="custom-chk">
+                    <input type="radio" name="statusBBB" data-type="good"/>
+                    <span class="text">양호</span>
+                  </label>
+                  <label class="custom-chk">
+                    <input type="radio" name="statusBBB" data-type="issue"/>
+                    <span class="text">이슈</span>
+                  </label>
+                </div>
+              </td>
+              <td>12</td>
+            </tr>
+            <tr class="sub-tr" data-itemcode="BBB">
+              <td colspan="7" class="p-0">
+                <div class="bg-white p-4">
+                  <div class="flex gap-10">
+                    <label class="custom-chk">
+                      <input type="checkbox" data-type="care" />
+                      <span class="text pl-3">관리</span>
+                    </label>
+                    <label class="custom-chk">
+                      <input type="checkbox" data-type="as" />
+                      <span class="text pl-3">A/S</span>
+                    </label>
+                  </div>
+                </div>
+
+                <div class="grid">
+                  <div class="care-wrap py-6 px-4 hidden">
+                    <p class="card-title mb-4">관리 품목 특이사항</p>
+                    <textarea class="textarea input" placeholder="특이사항 입력"></textarea>
+                  </div>
+
+                  <div class="as-wrap py-6 px-4 hidden">
+                    <p class="card-title mb-4">A/S 정보 입력</p>
+
+                    <button type="button" class="btn btn-secondary bg-white border-dashed w-full h-[38px] mt-2"><i class="icon-plus"></i> A/S 항목 추가</button>
+                  </div>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline modal-close">취소</button>
+        <button type="button" class="btn btn-primary">저장</button>
+      </div>
+    </div>
+  </div>
+</div>
+<!---->
+
+<script src="../../static/assets/js/floating-ui/popper.js"></script>
+<script src="../../static/assets/js/air-datepicker/air-datepicker.js"></script>
+<script src="../../static/assets/js/layout.js"></script>
+<script src="../../static/assets/js/vanilla_common_early.js"></script>
+<script src="../../static/assets/js/vanilla_common.js" defer="defer"></script>
+<script src="../../static/assets/js/vanilla_component.js" defer="defer"></script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script><!-- pdf > img 변환 라이브러리 -->
+<script src="https://cdn.jsdelivr.net/npm/interactjs/dist/interact.min.js"></script><!-- drag & resize 라이브러리 -->
+<script src="../../static/assets/js/pages/layout/pub/draw_canvas.js"></script><!-- 도면 공통 기능 -->
+<script src="../../static/assets/js/pages/layout/pub/draw_detail.js"></script><!-- 상세페이지 기능 -->
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+  updateScale();
+  loadAreas();
+})
+
+function allItemsStatusChk() {
+  const btnCheckbox = document.querySelector("#allItemsChk");
+  const isChecked = btnCheckbox.classList.contains("checked");
+
+  const message = isChecked
+    ? "0000 공간의 모든 품목 확인을 해제하시겠습니까?"
+    : "0000 공간의 모든 품목을 확인 처리하시겠습니까?";
+
+  if (!confirm(message)) return;
+
+  const drawingBoxes = document.querySelectorAll(".drawing-area-group .drawing-area-box");
+  drawingBoxes.forEach((box) => {
+    box.classList.toggle("checked", !isChecked);
+  });
+
+  btnCheckbox.classList.toggle("checked", !isChecked);
+  btnCheckbox.querySelector(".text-sm").innerText = isChecked
+    ? "전체 품목 확인 완료"
+    : "전체 품목 확인 취소";
+}
+
+function goPage(n) {
+  const stepList = document.querySelectorAll('.estimate-breadcrumbs > div');
+  const contList = document.querySelectorAll('.layout-care-service');
+
+  stepList.forEach((item, index) => {
+    item.classList.remove('is-active');
+    if (index === n-1) item.classList.add('is-active');
+  });
+
+  contList.forEach((item, index) => {
+    item.classList.add('hidden');
+    if (index === n-1) item.classList.remove('hidden');
+  });
+}
+
+
+/* 케어 결과 요약 > card 영역 토글 버튼 */
+const contents = document.querySelector("#careInfo");
+contents.addEventListener('click', (e) => {
+  const btn = e.target.closest('.btn-toggle');
+  if (!btn) return;
+
+  btn.classList.toggle('is-open');
+  btn.closest('.card').querySelector('.collapse-content').classList.toggle('is-open')
+
+  syncAllToggleCard();
+})
+
+function toggleAllCards(e) {
+  if (e.classList.contains('is-open')) {
+    e.classList.remove("is-open");
+    e.querySelector('span').innerText = '전체 열기';
+
+    contents.querySelectorAll('.btn-toggle').forEach(btn => btn.classList.remove("is-open"))
+    contents.querySelectorAll('.collapse-content').forEach(el => el.classList.remove("is-open"))
+
+  } else {
+    e.classList.add("is-open");
+    e.querySelector('span').innerText = '전체 닫기';
+
+    contents.querySelectorAll('.btn-toggle').forEach(btn => btn.classList.add("is-open"))
+    contents.querySelectorAll('.collapse-content').forEach(el => el.classList.add("is-open"))
+  }
+
+  syncAllToggleCard();
+}
+
+function syncAllToggleCard() {
+  const allItems = contents.querySelectorAll('.collapse-content');
+  const openItems = contents.querySelectorAll('.collapse-content.is-open');
+  const btnAllToggle = document.querySelector('.card.h-care-service > .card-header .btn-toggle');
+
+  if (!btnAllToggle) return;
+
+  // 전부 열림
+  if (allItems.length === openItems.length) {
+    btnAllToggle.classList.add('is-open');
+    btnAllToggle.querySelector('span').innerText = '전체 닫기';
+
+  // 전부 닫힘
+  } else if (openItems.length === 0) {
+    btnAllToggle.classList.remove("is-open");
+    btnAllToggle.querySelector('span').innerText = '전체 열기';
+  }
+}
+
+
+
+
+
+
+const table = document.querySelector("#itemTable");
+
+/* 품목 상태 전체 확인 버튼 */
+const allChkBox = document.querySelector("#itemsChk");
+allChkBox.addEventListener("change", () => {
+  const isChecked = allChkBox.checked;
+
+  const rows = table.querySelectorAll('tr[data-itemcode]');
+  rows.forEach(row => {
+    const checkbox = row.querySelector('input[type="checkbox"]:not([data-type])');
+    if (!checkbox) return;
+
+    checkbox.checked = isChecked;
+
+    if (isChecked) {
+      const checkedRadio = row.querySelector('.custom-chk input[type="radio"]:checked');
+
+      // 선택된 상태 없으면 '양호' 자동 선택
+      if (!checkedRadio) {
+        const goodRadio = row.querySelector('.custom-chk input[data-type="good"]'
+        );
+
+        if (goodRadio) {
+          goodRadio.checked = true;
+          goodRadio.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+      }
+    }
+  });
+
+  syncItemsCheckButton();
+});
+
+/* 첫번째 셀 클릭 시 체크박스 토글 */
+table.addEventListener('click', (e) => {
+  const cell = e.target.closest('td');
+  if (!cell) return;
+
+  const row = cell.closest('tr:not(.sub-tr)');
+  if (!row) return;
+
+  if (cell !== row.children[0]) return;
+
+  const checkbox = cell.querySelector('input[type="checkbox"]');
+  if (!checkbox) return;
+
+  checkbox.checked = !checkbox.checked;
+  checkbox.dispatchEvent(new Event('change', { bubbles: true }));
+});
+
+/* 체크 시 기본 상태값 (양호) */
+document.addEventListener('change', (e) => {
+  const checkbox = e.target;
+
+  if (!checkbox.matches('input[type="checkbox"]:not([data-type])')) return;
+
+  const row = checkbox.closest('tr');
+  if (!row) return;
+
+  syncItemsCheckButton();
+  syncDefaultStatus(row);
+});
+
+
+function syncItemsCheckButton() {
+  const checks = table.querySelectorAll('input[type="checkbox"]:not([data-type])');
+  const checked = table.querySelectorAll('input[type="checkbox"]:not([data-type]):checked');
+
+  allChkBox.checked = checks.length === checked.length;
+}
+
+function syncDefaultStatus(row) {
+  const statusRadios = row.querySelectorAll('input[type="radio"][data-type]');
+  const checkedRadio = [...statusRadios].find(radio => radio.checked);
+
+  if (!checkedRadio) {
+    const goodRadio = row.querySelector('input[data-type="good"]');
+
+    if (goodRadio) {
+      goodRadio.checked = true;
+      goodRadio.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+  }
+}
+
+/* 이슈 상태 선택 시 */
+document.addEventListener('change', (e) => {
+  const radio = e.target;
+
+  if (!radio.matches('.custom-chk input[type="radio"]')) return;
+
+  const row = radio.closest('tr');
+  const itemCode = row.dataset.itemcode;
+  const status = radio.dataset.type;
+
+  const rowCheckbox = row.querySelector('.custom-chk.dark input');
+  if (rowCheckbox) rowCheckbox.checked = true;
+
+  const subRow = document.querySelector(`.sub-tr[data-itemcode="${itemCode}"]`);
+  subRow.classList.remove('is-open');
+  if (status === 'issue') subRow.classList.add('is-open')
+});
+
+/* 이슈 > 관리, as 선택 시 */
+document.addEventListener('change', (e) => {
+  const checkbox = e.target;
+
+  if (!checkbox.matches('.custom-chk input[type="checkbox"]')) return;
+
+  const row = checkbox.closest('.sub-tr');
+  if (!row) return;
+
+  const type = checkbox.dataset.type;
+
+  if (type === 'care') {
+    row.querySelector('.care-wrap')
+      ?.classList.toggle('hidden', !checkbox.checked);
+  }
+
+  if (type === 'as') {
+    row.querySelector('.as-wrap')
+      ?.classList.toggle('hidden', !checkbox.checked);
+  }
+});
+</script>
+</body>
+</html>

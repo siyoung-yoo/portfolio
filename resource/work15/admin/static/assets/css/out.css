@@ -3900,7 +3900,6 @@ html[data-sidebar-size="sm"] {
     gap: 10px;
     padding: 15px;
     position: relative;
-    border: 1px solid red;
   }
   .sidebar-logo img {
     width: 32px;
@@ -3929,8 +3928,8 @@ html[data-sidebar-size="sm"] {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    height: 80px;
-    background-color: var(--primary-50);
+    height: 40px;
+    background-color: var(--background);
     padding: 15px;
   }
   .sidebar-user {
@@ -4946,6 +4945,9 @@ html[data-sidebar-size="sm"] {
     width: var(--input-height);
     height: var(--input-height);
     border-radius: var(--panel-radius);
+  }
+  .draw-controls .input-group .btn:disabled {
+    opacity: 0.2;
   }
   .draw-controls .scale-box {
     width: 100px;

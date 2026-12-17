@@ -1,3 +1,39 @@
+function initLayoutInclude() {
+  const includes = document.querySelectorAll("[data-include]");
+
+  const promises = Array.from(includes).map((target) => {
+    const includeInfo = target.dataset.include.split(" ");
+    const filePath = includeInfo[0];
+    const selector = includeInfo[1];
+
+    return fetch(filePath)
+      .then((response) => {
+        if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+        return response.text();
+      })
+      .then((html) => {
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(html, "text/html");
+        const includeElement = doc.querySelector(selector);
+
+        if (includeElement) {
+          target.replaceWith(...includeElement.childNodes);
+        }
+      })
+      .catch((error) => {
+        console.error("Include loading failed:", error);
+      });
+  });
+
+  return Promise.all(promises);
+}
+
+document.addEventListener('DOMContentLoaded', async () => {
+  await initLayoutInclude();
+
+  const sidebarComponent = SidebarComponent();
+});
+
 // SidebarComponent
 function SidebarComponent() {
   const html = document.documentElement;
@@ -109,7 +145,6 @@ function SidebarComponent() {
   initialize();
   return {open, close, toggle};
 }
-const sidebarComponent = SidebarComponent();
 
 
 const SidebarMenuState = (() => {
@@ -284,374 +319,6 @@ document.addEventListener("DOMContentLoaded", () => {
         SidebarMenuState.openMenu(menuItem);
       }
     });
-  });
-});
-
-// Sidebar Quick Move
-var quickMoveState = {
-  page: 1,
-  pageSize: 10,
-  totalCount: 0,
-  totalPages: 1
-};
-
-function quickMovePopup(url, id, width, height) {
-  const screenX = window.screenX || window.screenLeft || 0;
-  const screenY = window.screenY || window.screenTop || 0;
-  const popup = window.open(
-    url,
-    id,
-    "width=" + width + ", height=" + height + ", left=" + screenX + ", top=" + screenY + ",scrollbars=yes, resizable=yes"
-  );
-  popup?.focus();
-}
-
-function quickMoveText(value) {
-  if (value === null || value === undefined || value === "") return "-";
-  return String(value);
-}
-
-function quickMoveEscape(value) {
-  return quickMoveText(value)
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
-}
-
-function quickMoveLink(label, type, idx, detailType) {
-  if (idx === null || idx === undefined || idx === "") {
-    return quickMoveEscape(label);
-  }
-
-  const safeDetailType = detailType === null || detailType === undefined ? "" : quickMoveEscape(detailType);
-  return '<a href="javascript:void(0);" class="btn-link" onclick="quickMoveOpen(\'' + type + '\', \'' + quickMoveEscape(idx) + '\', \'' + safeDetailType + '\')">' + quickMoveEscape(label) + '</a>';
-}
-
-function renderQuickMoveResult(list, meta = {}) {
-  const body = document.getElementById("quickMoveResultBody");
-  const summary = document.getElementById("quickMoveSummary");
-  const pagination = document.getElementById("quickMovePagination");
-  const pageInfo = document.getElementById("quickMovePageInfo");
-  const prevBtn = document.getElementById("quickMovePrevBtn");
-  const nextBtn = document.getElementById("quickMoveNextBtn");
-  if (!body) return;
-
-  quickMoveState.page = Number(meta.page || quickMoveState.page || 1);
-  quickMoveState.pageSize = Number(meta.pageSize || quickMoveState.pageSize || 10);
-  quickMoveState.totalCount = Number(meta.totalCount || 0);
-  quickMoveState.totalPages = Math.max(Math.ceil(quickMoveState.totalCount / quickMoveState.pageSize), 1);
-
-  if (summary) {
-    summary.textContent = "검색 결과 " + quickMoveState.totalCount + "건";
-  }
-
-  if (pagination) {
-    pagination.style.display = quickMoveState.totalCount > quickMoveState.pageSize ? "" : "none";
-  }
-  if (pageInfo) {
-    pageInfo.textContent = quickMoveState.page + " / " + quickMoveState.totalPages;
-  }
-  if (prevBtn) {
-    prevBtn.disabled = quickMoveState.page <= 1;
-  }
-  if (nextBtn) {
-    nextBtn.disabled = quickMoveState.page >= quickMoveState.totalPages;
-  }
-
-  if (!list.length) {
-    body.innerHTML = '<tr><td colspan="8" class="text-center">검색 결과가 없습니다.</td></tr>';
-    return;
-  }
-
-  body.innerHTML = list.map((item) => {
-    const mIdx = item.M_IDX;
-    const estIdx = item.EST_IDX;
-    const conIdx = item.CON_IDX;
-    const estimateDetailType = item.EST_DETAIL_TYPE || "headOffice";
-    const contractDetailType = item.CONTRACT_DETAIL_TYPE || "direct";
-
-    return '<tr>'
-      + '<td>' + quickMoveLink(item.M_NUM, "bonds", mIdx) + '</td>'
-      + '<td>' + quickMoveEscape(item.QUICK_MOVE_TYPE) + '</td>'
-      + '<td>' + quickMoveEscape(item.M_CT_NAME) + '</td>'
-      + '<td>' + quickMoveLink(item.CON_TITLE, "contract", conIdx, contractDetailType) + '</td>'
-      + '<td>' + quickMoveLink(item.EST_CODE, "estimate", estIdx, estimateDetailType) + '</td>'
-      + '<td>' + quickMoveLink(item.EST_TITLE, "estimate", estIdx, estimateDetailType) + '</td>'
-      + '<td>' + quickMoveLink("열기", "payment", mIdx) + '</td>'
-      + '<td>' + quickMoveLink("열기", "accounting", mIdx) + '</td>'
-      + '</tr>';
-  }).join("");
-}
-
-async function quickSearch() {
-  return quickMoveSearchPage(1);
-}
-
-async function quickMoveSearchPage(page) {
-  const form = document.querySelector(".fast-move #quickSearchForm");
-  if (!form) return false;
-
-  const quickValue = (form.querySelector('[name="quick_value"]')?.value || "").trim();
-  if (!quickValue) {
-    alert("검색어를 입력해 주세요.");
-    return false;
-  }
-
-  quickMoveState.page = Math.max(Number(page) || 1, 1);
-  quickMoveState.pageSize = quickMoveState.pageSize || 10;
-  const params = new URLSearchParams(new FormData(form));
-  params.set("page", quickMoveState.page);
-  params.set("pageSize", quickMoveState.pageSize);
-
-  const response = await fetch("/orders/quickMoveSearch.ajax", {
-    method: "POST",
-    body: params
-  });
-  const json = await response.json();
-
-  renderQuickMoveResult(json?.data?.list || [], json?.data || {});
-  openModal("quickMoveModal");
-  return false;
-}
-
-function quickMovePagePrev() {
-  if (quickMoveState.page <= 1) return false;
-  return quickMoveSearchPage(quickMoveState.page - 1);
-}
-
-function quickMovePageNext() {
-  if (quickMoveState.page >= quickMoveState.totalPages) return false;
-  return quickMoveSearchPage(quickMoveState.page + 1);
-}
-
-function quickMoveOpen(type, idx, detailType) {
-  const target = String(idx || "");
-  if (!target) return false;
-
-  if (type === "bonds") {
-    window.open("/bonds/bondsDetail/" + target, "_blank");
-  } else if (type === "estimate") {
-    const estimateType = detailType === "distribution" ? "distribution" : "headOffice";
-    window.open("/estimate/" + estimateType + "/" + target, "_blank");
-  } else if (type === "contract") {
-    const contractType = detailType === "channel" ? "channel" : "direct";
-    quickMovePopup("/contract/" + contractType + "/" + target, "contractDetail" + target, screen.width, screen.height);
-  } else if (type === "payment") {
-    quickMovePopup("/bonds/paymentScheduler/" + target, "paymentScheduler" + target, screen.width, screen.height);
-  } else if (type === "accounting") {
-    quickMovePopup("/bonds/bondsScheduler/" + target, "bondsScheduler" + target, screen.width, screen.height);
-  }
-
-  closeModal("quickMoveModal");
-  return false;
-}
-
-window.quickSearch = quickSearch;
-window.quickMoveOpen = quickMoveOpen;
-window.quickMovePagePrev = quickMovePagePrev;
-window.quickMovePageNext = quickMovePageNext;
-
-function quickMoveCell(value) {
-  return '<span style="display:block;text-align:center;">' + quickMoveEscape(value) + '</span>';
-}
-
-function quickMoveLink(label, type, idx, detailType) {
-  if (idx === null || idx === undefined || idx === "") {
-    return quickMoveCell(label);
-  }
-
-  const safeDetailType = detailType === null || detailType === undefined ? "" : quickMoveEscape(detailType);
-  return '<a href="javascript:void(0);" class="btn-link" style="display:block;text-align:center;" onclick="quickMoveOpen(\'' + type + '\', \'' + quickMoveEscape(idx) + '\', \'' + safeDetailType + '\')">' + quickMoveEscape(label) + '</a>';
-}
-
-function quickMoveColumnLayout() {
-  const renderer = { type: "TemplateRenderer" };
-
-  return [
-    {
-      headerText: "\ub80c\ud0c8\ucc44\uad8c\ubc88\ud638",
-      dataField: "M_NUM",
-      width: 145,
-      renderer,
-      labelFunction: function(rowIndex, columnIndex, value, headerText, item) {
-        return quickMoveLink(value, "bonds", item.M_IDX);
-      }
-    },
-    {
-      headerText: "\uad6c\ubd84",
-      dataField: "QUICK_MOVE_TYPE",
-      width: 90,
-      renderer,
-      labelFunction: function(rowIndex, columnIndex, value) {
-        return quickMoveCell(value);
-      }
-    },
-    {
-      headerText: "\uacc4\uc57d\uace0\uac1d",
-      dataField: "M_CT_NAME",
-      width: 130,
-      renderer,
-      labelFunction: function(rowIndex, columnIndex, value) {
-        return quickMoveCell(value);
-      }
-    },
-    {
-      headerText: "\uacc4\uc57d\uba85",
-      dataField: "CON_TITLE",
-      width: 230,
-      renderer,
-      labelFunction: function(rowIndex, columnIndex, value, headerText, item) {
-        return quickMoveLink(value, "contract", item.CON_IDX, item.CONTRACT_DETAIL_TYPE || "direct");
-      }
-    },
-    {
-      headerText: "\uacac\uc801\ubc88\ud638",
-      dataField: "EST_CODE",
-      width: 145,
-      renderer,
-      labelFunction: function(rowIndex, columnIndex, value, headerText, item) {
-        return quickMoveLink(value, "estimate", item.EST_IDX, item.EST_DETAIL_TYPE || "headOffice");
-      }
-    },
-    {
-      headerText: "\uacac\uc801\uba85",
-      dataField: "EST_TITLE",
-      width: 230,
-      renderer,
-      labelFunction: function(rowIndex, columnIndex, value, headerText, item) {
-        return quickMoveLink(value, "estimate", item.EST_IDX, item.EST_DETAIL_TYPE || "headOffice");
-      }
-    },
-    {
-      headerText: "\uc218\ub0a9\uc2a4\ucf00\uc904\ub7ec",
-      dataField: "PAYMENT_LINK",
-      width: 130,
-      renderer,
-      labelFunction: function(rowIndex, columnIndex, value, headerText, item) {
-        return quickMoveLink("\uc5f4\uae30", "payment", item.M_IDX);
-      }
-    },
-    {
-      headerText: "\ud68c\uacc4\uc2a4\ucf00\uc904\ub7ec",
-      dataField: "ACCOUNTING_LINK",
-      width: 130,
-      renderer,
-      labelFunction: function(rowIndex, columnIndex, value, headerText, item) {
-        return quickMoveLink("\uc5f4\uae30", "accounting", item.M_IDX);
-      }
-    }
-  ];
-}
-
-function quickMoveEnsureGrid() {
-  if (!window.AUIGrid) return null;
-  if (quickMoveState.gridId && (!AUIGrid.isCreated || AUIGrid.isCreated(quickMoveState.gridId))) {
-    return quickMoveState.gridId;
-  }
-
-  quickMoveState.gridId = AUIGrid.create("#quickMoveResultGrid", quickMoveColumnLayout(), {
-    showRowNumColumn: true,
-    showRowCheckColumn: false,
-    selectionMode: "singleRow",
-    hoverMode: "singleRow",
-    usePaging: true,
-    pageRowCount: 10,
-    enableFilter: true,
-    enableSorting: true,
-    enableMovingColumn: true,
-    softRemoveRowMode: false,
-    headerHeight: 38,
-    rowHeight: 40,
-    height: "100%"
-  });
-
-  return quickMoveState.gridId;
-}
-
-function renderQuickMoveResult(list) {
-  const rows = Array.isArray(list) ? list : [];
-  const summary = document.getElementById("quickMoveSummary");
-  const grid = quickMoveEnsureGrid();
-
-  if (summary) {
-    summary.textContent = "\uac80\uc0c9 \uacb0\uacfc " + rows.length + "\uac74";
-  }
-
-  if (!grid) {
-    alert("AUIGrid\ub97c \ub85c\ub4dc\ud558\uc9c0 \ubabb\ud588\uc2b5\ub2c8\ub2e4.");
-    return;
-  }
-
-  AUIGrid.setGridData(grid, rows);
-  setTimeout(function() {
-    AUIGrid.resize(grid);
-  }, 50);
-}
-
-async function quickSearch() {
-  const form = document.querySelector(".fast-move #quickSearchForm");
-  if (!form) return false;
-
-  const quickValue = (form.querySelector('[name="quick_value"]')?.value || "").trim();
-  if (!quickValue) {
-    alert("\uac80\uc0c9\uc5b4\ub97c \uc785\ub825\ud574 \uc8fc\uc138\uc694.");
-    return false;
-  }
-
-  const response = await fetch("/orders/quickMoveSearch.ajax", {
-    method: "POST",
-    body: new URLSearchParams(new FormData(form))
-  });
-  const json = await response.json();
-
-  openModal("quickMoveModal");
-  renderQuickMoveResult(json?.data?.list || []);
-  return false;
-}
-
-function quickMovePagePrev() {
-  return false;
-}
-
-function quickMovePageNext() {
-  return false;
-}
-
-window.quickSearch = quickSearch;
-window.quickMoveOpen = quickMoveOpen;
-window.quickMovePagePrev = quickMovePagePrev;
-window.quickMovePageNext = quickMovePageNext;
-
-document.addEventListener("submit", (event) => {
-  if (!event.target.matches(".fast-move #quickSearchForm")) return;
-
-  event.preventDefault();
-  quickSearch();
-});
-
-document.addEventListener("keypress", (event) => {
-  if (!event.target.closest(".fast-move #quickSearchForm")) return;
-  if (event.key !== "Enter") return;
-
-  event.preventDefault();
-  quickSearch();
-});
-
-// Sidebar footer 빠른이동 toggle
-document.addEventListener("DOMContentLoaded", () => {
-  const fastMoveBtn = document.querySelector(".fast-move_button");
-  const fastMoveContent = document.querySelector(".fast-move_content");
-  const icon = document.querySelector(".fast-move_button .icon-chevron");
-
-  if (!fastMoveBtn || !fastMoveContent) return;
-
-  fastMoveBtn.addEventListener("click", () => {
-    const isOpen = fastMoveContent.classList.toggle("is-open");
-    if (icon) {
-      icon.classList.toggle("is-rotated", isOpen);
-    }
   });
 });
 

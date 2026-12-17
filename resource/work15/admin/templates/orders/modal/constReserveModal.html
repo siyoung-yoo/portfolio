@@ -1,3 +1,5 @@
+<div id="popupWrap">
+
 <div class="modal" id="constReserveModal">
   <div class="modal-dialog modal-xl">
     <div class="modal-content">
@@ -89,52 +91,4 @@
   </div>
 </div>
 
-<script>
-  let cnstRsvGrid1;
-
-  const cnstRsvGridProps = {
-    isRowAllCheckCurrentView: true,
-    enableSorting: true,
-    enableFilter: true,
-    useContextMenu: true,
-    hoverMode: "singleRow",
-    selectionMode: "none",
-    showRowNumColumn: true,
-    showRowCheckColumn: false,
-    defaultColumnWidth: 100,
-    softRemoveRowMode: false,
-    enableMovingColumn: true,
-    height: 254,
-  }
-
-  // 시공정보
-  function create_cnstRsvGrid1() {
-    const columnLayout = [
-      { headerText: "예정시간", dataField: "TEMP_DATA01", filter: filter, style: 'text-center', },
-      { headerText: "시공금액", dataField: "TEMP_DATA02", filter: filter, dataType:"numeric", style: 'text-right', },
-      { headerText: "예정소요시간", dataField: "TEMP_DATA03", filter: filter, style: 'text-center', },
-      { headerText: "시간엄수 구분", dataField: "TEMP_DATA04", filter: filter, style: 'text-center', renderer: renderer,
-        labelFunction: function (rowIndex, columnIndex, value, headerText, item) {
-          if (value === "Y") { return '<i class="icon-check"></i>' }
-        }
-      },
-      { headerText: "회사구분", dataField: "TEMP_DATA05", filter: filter, style: 'text-center', },
-      { headerText: "시공지역", dataField: "TEMP_DATA06", filter: filter, style: 'text-center', },
-      { headerText: "추가요청건", dataField: "TEMP_DATA07", filter: filter, width: '30%' },
-    ];
-
-    const tempData = [
-      { "TEMP_DATA01": "11:00", "TEMP_DATA02": 500000, "TEMP_DATA03": "-", "TEMP_DATA04": "Y", "TEMP_DATA05": "-", "TEMP_DATA06": "서울", "TEMP_DATA07": "추가 요청 내용 입니다.", },
-    ]
-
-    cnstRsvGrid1 = AUIGrid.create("#cnstRsvGrid1", columnLayout, cnstRsvGridProps);
-    AUIGrid.setGridData(cnstRsvGrid1, tempData);
-  }
-
-  // 모달 열릴 때 그리드 초기화
-  document.addEventListener('modalOpened', function(e) {
-    if (e.detail.modalId === 'constReserveModal') {
-      create_cnstRsvGrid1();
-    }
-  });
-</script>
+</div>

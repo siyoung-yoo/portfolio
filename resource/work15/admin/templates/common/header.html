@@ -1,6 +1,8 @@
-<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<!DOCTYPE html>
+<body>
+
   <!-- header 기본 -->
-  <th:block th:fragment="header-default">
+  <div id="headerDefault">
     <header class="header">
       <div class="sidebar-toggle-btn">
         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -15,16 +17,11 @@
         <span class="breadcrumb-itemSub" th:text="${subTitle}"></span>
       </div>
     </header>
-  </th:block>
+  </div>
 
-  <!-- 뒤로가기 header(param)
-  /**
-  * @param title 페이지 제목
-  * @param titleAddon 페이지 제목 바로 옆 (뱃지나 버튼이 들어올 영역)
-  * @param action 우측 영역
-  */-->
   <th:block th:fragment="empty"></th:block>
-  <th:block th:fragment="header-back(title, titleAddon, action)">
+
+  <div id="headerBack">
     <header class="header">
       <div class="flex items-center justify-between w-full">
         <div class="flex items-center gap-8">
@@ -39,5 +36,7 @@
         <th:block th:replace="${action} ?: ~{::empty}"></th:block>
       </div>
     </header>
-  </th:block>
+  </div>
+
+</body>
 </html>
