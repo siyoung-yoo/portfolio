@@ -1,0 +1,33 @@
+/***** FONT SETTING *****/
+@font-face {
+  font-family: "Noto Sans KR";
+  font-style: normal;
+  font-weight: 400;
+  src: url('../font/NotoSansKR-Regular.woff2') format('woff2'),
+      url('../font/FursysHangul-Regular.woff') format('woff'),
+      url('../font/FursysHangul-Regular.otf') format('opentype');
+}
+@font-face {
+  font-family: "Noto Sans KR";
+  font-style: normal;
+  font-weight: 500;
+  src: url('../font/NotoSansKR-Medium.woff2') format('woff2'),
+      url('../font/FursysHangul-Medium.woff') format('woff'),
+      url('../font/FursysHangul-Medium.otf') format('opentype');
+}
+@font-face {
+  font-family: "Noto Sans KR";
+  font-style: normal;
+  font-weight: 600;
+  src: url('../font/NotoSansKR-SemiBold.woff2') format('woff2'),
+      url('../font/FursysHangul-SemiBold.woff') format('woff'),
+      url('../font/FursysHangul-SemiBold.otf') format('opentype');
+}
+@font-face {
+  font-family: "Noto Sans KR";
+  font-style: normal;
+  font-weight: 700;
+  src: url('../font/NotoSansKR-Bold.woff2') format('woff2'),
+      url('../font/FursysHangul-Bold.woff') format('woff'),
+      url('../font/FursysHangul-Bold.otf') format('opentype');
+}
